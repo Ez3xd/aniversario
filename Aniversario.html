@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestro Segundo Aniversario 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #e8f5ff 50%, #fff0f8 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Floating hearts animation */
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .heart {
+            position: absolute;
+            color: #ffb3d9;
+            font-size: 20px;
+            animation: float 6s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+
+        /* Main content */
+        .container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .section {
+            display: none;
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 1s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 3em;
+            color: #d63384;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            font-size: 2.5em;
+            color: #d63384;
+            margin-bottom: 20px;
+        }
+
+        .question {
+            font-size: 1.5em;
+            color: #6f42c1;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .buttons-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-yes {
+            background: linear-gradient(45deg, #20c997, #17a2b8);
+            color: white;
+        }
+
+        .btn-no {
+            background: linear-gradient(45deg, #dc3545, #fd7e14);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        /* Game Section */
+        .game-container {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        #gameCanvas {
+            border: 3px solid #ffb3d9;
+            border-radius: 15px;
+            background: #fff8fc;
+        }
+
+        .game-controls {
+            margin-top: 15px;
+            color: #6f42c1;
+        }
+
+        .score {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        .instructions {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        /* Letter Section */
+        .letter {
+            background: #fff;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+            border: 2px solid #ffb3d9;
+        }
+
+        .letter::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 20px;
+            background: #ffb3d9;
+            border-radius: 10px;
+        }
+
+        .letter-content {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #495057;
+            text-align: left;
+        }
+
+        .signature {
+            text-align: right;
+            margin-top: 30px;
+            font-style: italic;
+            color: #d63384;
+            font-size: 1.2em;
+        }
+
+        .nav-btn {
+            margin-top: 30px;
+            background: linear-gradient(45deg, #6f42c1, #d63384);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .game-over {
+            color: #d63384;
+            font-size: 1.2em;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Hearts -->
+    <div class="floating-hearts" id="floatingHearts"></div>
+
+    <div class="container">
+        <!-- Section 1: Question -->
+        <div class="section active" id="section1">
+            <h1>💕 Dos Años Juntos 💕</h1>
+            <div class="question">
+                Después de estos hermosos 2 años juntos...
+                <br><br>
+                <strong>¿Aún me amas con todo tu corazón? 💖</strong>
+            </div>
+            <div class="buttons-container">
+                <button class="btn btn-yes" id="yesBtn">¡Sí, por supuesto! 💕</button>
+                <button class="btn btn-no" id="noBtn">No</button>
+            </div>
+        </div>
+
+        <!-- Section 2: Game -->
+        <div class="section" id="section2">
+            <div class="game-container">
+                <h2>🎮 Juego del Amor 💖</h2>
+                <p style="color: #6f42c1; margin-bottom: 20px;">¡Ayuda a nuestro personajito a recolectar todos los corazones de amor!</p>
+                <canvas id="gameCanvas" width="400" height="400"></canvas>
+                <div class="game-controls">
+                    <div class="score">Corazones recolectados: <span id="score">0</span> 💖</div>
+                    <div class="instructions">Usa las flechas del teclado para moverte</div>
+                    <div class="game-over" id="gameOver" style="display: none;">
+                        ¡Genial! Has recolectado muchos corazones 💕
+                        <br><br>
+                        <button class="nav-btn" onclick="showSection(3)">Aquí tienes un mensaje muy importante 💌</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: Letter -->
+        <div class="section" id="section3">
+            <div class="letter">
+                <h2 style="text-align: center; color: #d63384; margin-bottom: 30px;">💌 Una Carta Para Ti 💌</h2>
+                <div class="letter-content">
+                    <p>Mi amor querido,</p>
+                    
+                    <p>Han pasado dos años increíbles desde que comenzamos esta hermosa aventura juntos. Dos años llenos de risas, abrazos, momentos mágicos y un amor que crece cada día más fuerte.</p>
+                    
+                    <p>Recuerdo perfectamente nuestro primer encuentro, cómo mi corazón latía tan fuerte que pensé que podrías escucharlo. Desde ese momento supe que eras especial, pero nunca imaginé que te convertirías en la persona más importante de mi vida.</p>
+                    
+                    <p>Cada día a tu lado es un regalo. Amo tu sonrisa que ilumina mis días más grises, tu risa que es la melodía más hermosa que he escuchado, y tu forma de ser que hace que me enamore de ti una y otra vez.</p>
+                    
+                    <p>Gracias por ser mi compañera de aventuras, mi confidente, mi mejor amiga y el amor de mi vida. Gracias por todos los momentos compartidos y por todos los que están por venir.</p>
+                    
+                    <p>Estos dos años han sido solo el comienzo de nuestra historia. Tengo tantos sueños y planes contigo, tantos lugares que quiero conocer a tu lado y tantos momentos más que quiero crear juntos.</p>
+                    
+                    <p>Te amo más de lo que las palabras pueden expresar, más de lo que esta pequeña página web puede mostrar. Te amo con todo mi corazón, con toda mi alma, con todo mi ser.</p>
+                    
+                    <p>¡Feliz segundo aniversario, mi amor! Que vengan muchos años más de felicidad juntos. 💕</p>
+                </div>
+                <div class="signature">
+                    Con todo mi amor infinito,<br>
+                    Tu enamorado para siempre 💖
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Floating hearts
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.innerHTML = Math.random() > 0.5 ? '💖' : '💕';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 3 + 3) + 's';
+            heart.style.animationDelay = Math.random() * 2 + 's';
+            
+            document.getElementById('floatingHearts').appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 6000);
+        }
+
+        setInterval(createHeart, 300);
+
+        // Question Section Logic
+        let noClickCount = 0;
+        const noResponses = [
+            'No',
+            '¿Estás segura?',
+            '¿En serio?',
+            'Piénsalo bien...',
+            '¿De verdad?',
+            'No puedes decir eso 💔'
+        ];
+
+        document.getElementById('yesBtn').addEventListener('click', function() {
+            showSection(2);
+            startGame();
+        });
+
+        document.getElementById('noBtn').addEventListener('click', function() {
+            noClickCount++;
+            
+            if (noClickCount < noResponses.length) {
+                this.textContent = noResponses[noClickCount];
+                
+                // Make Yes button bigger and No button smaller
+                const yesBtn = document.getElementById('yesBtn');
+                const currentYesSize = parseFloat(getComputedStyle(yesBtn).fontSize) || 19.2;
+                const currentNoSize = parseFloat(getComputedStyle(this).fontSize) || 19.2;
+                
+                yesBtn.style.fontSize = (currentYesSize + 3) + 'px';
+                yesBtn.style.padding = (15 + noClickCount * 3) + 'px ' + (30 + noClickCount * 5) + 'px';
+                
+                this.style.fontSize = Math.max(12, currentNoSize - 2) + 'px';
+                this.style.padding = Math.max(8, 15 - noClickCount) + 'px ' + Math.max(15, 30 - noClickCount * 2) + 'px';
+                
+                // Add shake animation
+                this.style.animation = 'shake 0.5s ease-in-out';
+                setTimeout(() => {
+                    this.style.animation = '';
+                }, 500);
+            }
+        });
+
+        // Add shake animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-5px); }
+                75% { transform: translateX(5px); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Game Logic
+        let canvas, ctx, game;
+
+        function startGame() {
+            canvas = document.getElementById('gameCanvas');
+            ctx = canvas.getContext('2d');
+            
+            game = {
+                player: { x: 200, y: 200, size: 15 },
+                hearts: [],
+                score: 0,
+                gameOver: false
+            };
+
+            // Create initial hearts
+            for (let i = 0; i < 5; i++) {
+                createHeart();
+            }
+
+            gameLoop();
+        }
+
+        function createHeart() {
+            game.hearts.push({
+                x: Math.random() * (canvas.width - 20) + 10,
+                y: Math.random() * (canvas.height - 20) + 10,
+                collected: false
+            });
+        }
+
+        function gameLoop() {
+            if (game.gameOver) return;
+
+            // Clear canvas
+            ctx.fillStyle = '#fff8fc';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw player
+            ctx.fillStyle = '#6f42c1';
+            ctx.beginPath();
+            ctx.arc(game.player.x, game.player.y, game.player.size, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Add eyes to player
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            ctx.arc(game.player.x - 5, game.player.y - 5, 3, 0, Math.PI * 2);
+            ctx.arc(game.player.x + 5, game.player.y - 5, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'black';
+            ctx.beginPath();
+            ctx.arc(game.player.x - 5, game.player.y - 5, 1, 0, Math.PI * 2);
+            ctx.arc(game.player.x + 5, game.player.y - 5, 1, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw hearts
+            game.hearts.forEach((heart, index) => {
+                if (!heart.collected) {
+                    ctx.fillStyle = '#ff6b9d';
+                    ctx.font = '20px Arial';
+                    ctx.fillText('💖', heart.x, heart.y);
+
+                    // Check collision
+                    const distance = Math.sqrt(
+                        Math.pow(game.player.x - heart.x, 2) + 
+                        Math.pow(game.player.y - heart.y, 2)
+                    );
+
+                    if (distance < 25) {
+                        heart.collected = true;
+                        game.score++;
+                        document.getElementById('score').textContent = game.score;
+
+                        if (game.score >= 10) {
+                            game.gameOver = true;
+                            document.getElementById('gameOver').style.display = 'block';
+                            return;
+                        }
+
+                        // Create new heart
+                        createHeart();
+                    }
+                }
+            });
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Game controls
+        document.addEventListener('keydown', function(e) {
+            if (game && !game.gameOver) {
+                const speed = 8;
+                switch(e.key) {
+                    case 'ArrowUp':
+                        game.player.y = Math.max(game.player.size, game.player.y - speed);
+                        break;
+                    case 'ArrowDown':
+                        game.player.y = Math.min(canvas.height - game.player.size, game.player.y + speed);
+                        break;
+                    case 'ArrowLeft':
+                        game.player.x = Math.max(game.player.size, game.player.x - speed);
+                        break;
+                    case 'ArrowRight':
+                        game.player.x = Math.min(canvas.width - game.player.size, game.player.x + speed);
+                        break;
+                }
+            }
+        });
+
+        // Section navigation
+        function showSection(sectionNum) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById('section' + sectionNum).classList.add('active');
+        }
+    </script>
+</body>
+</html>
